@@ -19,7 +19,7 @@ class HashTag < ActiveRecord::Base
   def self.split(string)
     return [] unless string
     array = string.split("#")[1..]
-    array ? array.map { |str| str.split(/\b/).first }.delete_if { |str| !str.match(/\b/) } : []
+    array ? array.map { |str| str.split(/\b/).first }.delete_if { |str| str.nil? || !str.match(/\b/) } : []
   end
 
   def self.extract(string)
