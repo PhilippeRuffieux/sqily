@@ -54,7 +54,7 @@ jobs:
             -p 9000:9000 \
             -e MINIO_ROOT_USER=minioadmin \
             -e MINIO_ROOT_PASSWORD=minioadmin \
-            minio/minio:latest server /data
+            pgsty/minio:latest server /data
           for attempt in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null 2>&1; then
               break
@@ -72,7 +72,7 @@ jobs:
             -e MINIO_ROOT_PASSWORD="${MINIO_ROOT_PASSWORD}" \
             -e MINIO_BUCKET="${MINIO_BUCKET}" \
             -v "${PWD}/bin/setup_minio:/setup/setup_minio:ro" \
-            minio/mc:latest /setup/setup_minio
+            pgsty/mc:latest /setup/setup_minio
 
       - name: Prepare database
         run: bin/rails db:prepare
