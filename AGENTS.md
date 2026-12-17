@@ -64,12 +64,11 @@ Default requirement:
 
 - Add or update at least one focused regression test for changed behavior.
 
-Preferred command set:
+Preferred command set (or via `docker compose exec rails ...` / `bin/dev/shell` when using Docker):
 
 ```bash
-bin/rails test
-bundle exec standardrb
-bin/brakeman
+bin/ci
+# runs: rails test && bundle exec standardrb && bin/brakeman
 ```
 
 Targeted loop examples:
@@ -98,7 +97,9 @@ Coverage baseline is enforced in `test/test_helper.rb` (`SimpleCov` minimum `93.
 
 ## 9. File and Change Hygiene
 
-- Do not commit secrets (`.env`, credentials).
+- Never push or merge directly to `main` without explicit approval: every change on `main` is automatically deployed to production (see `README.md`). Work on a dedicated branch and open a Pull Request.
+- For significant changes, check that a GitHub Discussion or Issue exists first (see `README.md`).
+- Do not commit secrets (`.env`, credentials) or local environment overrides (`docker-compose.override.yml`, database dumps).
 - Do not edit generated artifacts unless required.
 - If schema changes are made, ensure migrations and tests are included.
 - Keep docs in sync when behavior or architecture changes materially.

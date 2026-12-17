@@ -29,8 +29,10 @@ Primary reference: `README.md`.
   - ERB views + Rails asset pipeline (Sprockets)
   - Legacy JS modules in `app/assets/javascripts/**`
 - Storage:
-  - custom S3/public storage concerns (`AwsFileStorage`, `AwsAvatarStorage`)
+  - custom S3/public storage concerns (`AwsFileStorage`, `AwsAvatarStorage`) using Signature V4
+  - local MinIO service configured by default in Docker Compose (`docker-compose.yml`) and CI (`.github/workflows/ci.yml`)
   - local storage concern fallback (`PublicFileStorage`)
+- Local dev environment: Docker Compose (`rails`, `pg`, `minio`, `minio-setup`) and helper scripts under `bin/dev/`
 - Email: ActionMailer + SMTP (`SMTP_URL`)
 
 ## 3. Repository Map (high signal)
@@ -153,7 +155,7 @@ This means small data changes may have broad downstream effects.
 - Many flows rely on implicit side effects.
 - No integration/system test layer currently (`test/integration` empty).
 - Polling messaging architecture (not WebSocket).
-- Permission coverage is mixed; some endpoints are documented as missing explicit guards.
+- Permission checks are split across controller `before_action` guards, `User::Permissions`, and model predicates; verify authorization explicitly whenever touching controller actions.
 
 ## 11. Agent Orientation: Where to Start for Any Change
 
