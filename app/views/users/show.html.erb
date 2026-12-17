@@ -15,6 +15,18 @@
     <h2><%= @user.name %></h2>
     <div class="subtitle"><%= format_rich_text @membership.description || "-" %></div>
 
+    <% if @skill && @subscription %>
+      <% if current_user.permissions.downgrade_subscription?(@subscription) %>
+        <div class="user__expertise-action">
+          <%= button_to t(".downgrade_expert_button"), uncomplete_subscription_path(current_community, @subscription), class: 'btn--small btn--delete' %>
+        </div>
+      <% elsif !@subscription.completed_at && current_user.permissions.evaluate_subscription?(@subscription) %>
+        <div class="user__expertise-action">
+          <%= button_to t(".promote_expert_button"), complete_subscription_path(current_community, @subscription), class: 'btn--small btn--admin' %>
+        </div>
+      <% end %>
+    <% end %>
+
     <%= render "/users/links", user: @user, membership: @membership %>
     <%= render "/users/workspaces", user: @user %>
     <%= render "/users/evaluations", user: @user %>
@@ -22,17 +34,6 @@
     <%= render "/users/stats", user: @user %>
     <%= render "/users/badges", membership: @membership %>
 
-    <% if @skill && @subscription %>
-      <% if current_user.permissions.downgrade_subscription?(@subscription) %>
-        <div class="admin">
-          <%= button_to t(".downgrade_expert_button"), uncomplete_subscription_path(current_community, @subscription), class: 'btn--small btn--delete' %>
-        </div>
-      <% elsif current_user.permissions.evaluate_subscription?(@subscription) %>
-        <div class="admin">
-          <%= button_to t(".promote_expert_button"), complete_subscription_path(current_community, @subscription), class: 'btn--small btn--admin' %>
-        </div>
-      <% end %>
-    <% end %>
     <% if moderator? && @user != current_user %>
       <div class="admin">
         <%= button_to t(is_user_moderator?(@user) ? ".downgrade_moderator_button" : ".upgrade_moderator_button"), moderator_membership_path(@community, @membership), class: "btn--small btn--admin", method: :put %>
