@@ -5,9 +5,6 @@
     </a>
   </div>
 <% else %>
-  <% if @subscription && !@subscription.completed_at && skill_completed_by?(@skill, current_user) %>
-    <%= button_to t("users.show.promote_expert_button"), complete_subscription_path(current_community, @subscription), class: 'btn--small btn--admin' %>
-  <% end %>
   <div class="user__links">
     <% if membership.public %>
       <a href="<%= profile_membership_path(current_community, membership) %>">
