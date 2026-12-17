@@ -1,11 +1,6 @@
 # syntax=docker/dockerfile:1
 # check=error=true
 
-# Development Dockerfile
-# Usage:
-#   docker compose up
-#   docker compose run web bin/rails db:seed
-
 ARG RUBY_VERSION=3.4.7
 FROM docker.io/library/ruby:$RUBY_VERSION-slim
 
@@ -29,6 +24,8 @@ RUN apt-get update -qq && \
       postgresql-client && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
+
+# COPY . ./
 
 # Set development environment variables
 ENV RAILS_ENV="development" \

@@ -103,6 +103,39 @@ class UsersControllerTest < ActionController::TestCase
     assert_response(:success)
   end
 
+  def test_show_with_skill_renders_promote_expert_button_once_at_top
+    login(alexis)
+    subscription = subscriptions(:js_antoine)
+    get(:show, params: {permalink: base.permalink, id: antoine.id, skill_id: skills(:js).id})
+    assert_response(:success)
+    assert_select("form[action=?]", complete_subscription_path(base, subscription), count: 1)
+    assert_select(".user__expertise-action form[action=?]", complete_subscription_path(base, subscription), count: 1)
+    assert_select(".admin form[action=?]", complete_subscription_path(base, subscription), count: 0)
+  end
+
+  def test_show_with_skill_renders_downgrade_expert_button_once_at_top_for_moderator
+    subscription = subscriptions(:js_antoine)
+    subscription.complete(alexis)
+    login(alexis)
+    get(:show, params: {permalink: base.permalink, id: antoine.id, skill_id: skills(:js).id})
+    assert_response(:success)
+    assert_select("form[action=?]", uncomplete_subscription_path(base, subscription), count: 1)
+    assert_select(".user__expertise-action form[action=?]", uncomplete_subscription_path(base, subscription), count: 1)
+    assert_select(".admin form[action=?]", uncomplete_subscription_path(base, subscription), count: 0)
+    assert_select("form[action=?]", complete_subscription_path(base, subscription), count: 0)
+  end
+
+  def test_show_with_skill_hides_expertise_buttons_for_already_expert_when_viewer_is_expert_non_moderator
+    memberships(:alexis_base).update!(moderator: false)
+    subscription = subscriptions(:js_antoine)
+    subscription.complete(alexis)
+    login(alexis)
+    get(:show, params: {permalink: base.permalink, id: antoine.id, skill_id: skills(:js).id})
+    assert_response(:success)
+    assert_select("form[action=?]", complete_subscription_path(base, subscription), count: 0)
+    assert_select("form[action=?]", uncomplete_subscription_path(base, subscription), count: 0)
+  end
+
   def test_destroy
     login(users(:alexis))
     assert_difference("Membership.count", -1) do
